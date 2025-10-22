@@ -23,18 +23,33 @@ exports.postAddProduct = async (req, res, next) => {
     });
   }
   const imageUrl = image.path;
-  const product = new Product(title, price, desc, imageUrl);
-  await product.save();
-  res.redirect("/");
+  try {
+    const product = new Product(
+        { title: title, price: price, desc: desc, image: imageUrl});
+    await product.save();
+    //const err = await req.session.save();
+    //if (err) throw new Error('Error, session could not be saved!')
+    res.redirect("/");
+  }catch (err){
+    const error = new Error(err);
+    error.httpStatusCode = 500;
+    return next(error);
+  }
 };
 
 exports.getProducts = async (req, res, next) => {
-  const products = await Product.fetchAll();
-  res.render('shop', {
-    prods: products,
-    pageTitle: 'Shop',
-    path: '/',
-    hasProducts: products.length > 0,
-    activeShop: true, productCSS: true
-  });
+  try {
+    const products = await Product.find();
+    res.render('shop', {
+      prods: products,
+      pageTitle: 'Shop',
+      path: '/',
+      hasProducts: products.length > 0,
+      activeShop: true, productCSS: true
+    });
+  }catch (err){
+    const error = new Error(err);
+    error.httpStatusCode = 500;
+    return next(error);
+  }
 };
